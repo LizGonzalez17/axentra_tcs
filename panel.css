@@ -1,0 +1,399 @@
+/* DISEÑO GENERAL */
+* {
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f4f7fa;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    height: 60px;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    padding: 0 25px;
+    font-weight: 700;
+    font-size: 20px;
+    color: #1e293b;
+}
+
+.layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.menu {
+    width: 280px;
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.menu-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    margin-bottom: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    color: #374151;
+    font-weight: 600;
+    display: block;
+    font-size: 14px;
+    transition: 0.2s;
+    text-align: left;
+}
+
+.menu-btn i {
+    margin-right: 10px;
+    width: 18px;
+    text-align: center;
+}
+
+.menu-btn.profile {
+    background: #1e293b;
+    color: #fff;
+    border: none;
+}
+
+.menu-btn.logout {
+    background: #fee2e2;
+    color: #991b1b;
+    border: none;
+    margin-top: auto;
+}
+
+/* PERFIL */
+.perfil-info {
+    display: none;
+    margin-bottom: 20px;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.perfil-card-modern {
+    background: #1e293b;
+    border-radius: 16px;
+    padding: 20px;
+    color: #fff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.perfil-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 6px;
+}
+
+.perfil-item i {
+    color: #3b82f6;
+    width: 20px;
+    text-align: center;
+}
+
+.perfil-item label {
+    display: block;
+    font-size: 9px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+}
+
+.perfil-item span {
+    font-size: 12px;
+    font-weight: 500;
+    color: #f8fafc;
+    display: block;
+    word-break: break-all;
+}
+
+/* CONSTANCIA */
+.constancia-box {
+    margin-top: 15px;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.file-status {
+    display: block;
+    font-size: 10px;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.perfil-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.btn-constancia-view {
+    display: block;
+    background: #3b82f6;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 11px;
+}
+
+/* DASHBOARD */
+.content {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+}
+
+.block {
+    border-left: 5px solid #3b82f6;
+    padding-left: 18px;
+    margin-bottom: 30px;
+}
+
+.saludo {
+    font-size: 28px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.dash-card {
+    background: #fff;
+    padding: 15px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.dash-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+/* COLORES */
+.icon-totales {
+    background: #64748b;
+}
+
+.icon-pendiente {
+    background: #f97316;
+}
+
+.icon-ruta {
+    background: #eab308;
+}
+
+.icon-cancelado {
+    background: #ef4444;
+}
+
+.icon-entregado {
+    background: #22c55e;
+}
+
+.dash-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: #1e293b;
+}
+
+.dash-card .sub {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+/* GRÁFICAS */
+.grafica-box {
+    background: #fff;
+    padding: 25px;
+    border-radius: 20px;
+    height: 320px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* MODALES */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    backdrop-filter: blur(6px);
+}
+
+.modal-box {
+    background: #fff;
+    width: 450px;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    animation: zoom 0.3s;
+}
+
+@keyframes zoom {
+    from {
+        transform: scale(0.9);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+}
+
+.modal-body {
+    padding: 30px;
+    text-align: center;
+}
+
+.alert-icon-container {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin: 0 auto 15px;
+}
+
+.warning-icon {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.success-icon {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.modal-title-user {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 10px;
+}
+
+.modal-desc {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 5px 0;
+}
+
+.instruction-box {
+    background: #f0f7ff;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #1e40af;
+    text-align: left;
+    font-size: 13px;
+    border: 1px solid #e0f2fe;
+}
+
+.btn-entendido {
+    width: 100%;
+    background: #2563eb;
+    color: white;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.file-btn {
+    padding: 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    flex: 1;
+    text-align: center;
+}
+
+.btn-success {
+    background: #16a34a;
+    color: #fff;
+}
+
+.btn-outline {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.file-hidden {
+    display: none;
+}
