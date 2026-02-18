@@ -1,6 +1,5 @@
 <?php
-// Al entrar a la carpeta, redirige directamente al login
-header("Location: login.php");
-exit;
-
-//CAMBIO DE PRUEBA>
+// Este código simplemente redirige al usuario al Login automáticamente
+header("Location: vistas/login.php");
+exit();
+?>

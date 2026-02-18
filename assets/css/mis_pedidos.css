@@ -1,0 +1,133 @@
+/* Configuración General */
+* { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+
+body {
+    background: #f8fafc;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 40px;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Banner Superior */
+.banner {
+    background: #2563eb;
+    color: #ffffff;
+    padding: 18px 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(37,99,235,0.15);
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.banner-info h2 { font-size: 24px; font-weight: 800; }
+.banner-info span { font-size: 13px; opacity: 0.8; }
+.banner-actions { display: flex; align-items: center; gap: 15px; }
+
+/* Buscador y Botones */
+.search { position: relative; }
+.search input {
+    width: 280px; height: 42px; padding: 0 15px 0 45px;
+    border-radius: 12px; border: none; font-size: 14px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05); outline: none;
+}
+.search::before {
+    content: "\f002"; font-family: "Font Awesome 6 Free"; font-weight: 900;
+    position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+    color: #94a3b8;
+}
+
+.btn-panel {
+    background: #ef4444; color: #fff; padding: 0 20px; height: 42px;
+    border-radius: 12px; display: flex; align-items: center; gap: 8px;
+    text-decoration: none; font-weight: 700; font-size: 14px;
+}
+
+/* Grid de Pedidos */
+.cards-wrapper { flex-grow: 1; overflow-y: auto; }
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    padding: 5px;
+}
+
+.pedido {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 20px;
+    border: 2px solid #e2e8f0;
+    position: relative;
+    transition: all 0.2s ease;
+}
+.pedido:hover { border-color: #2563eb; transform: translateY(-3px); }
+.pedido::before {
+    content: ''; position: absolute; left: 0; top: 20px; bottom: 20px;
+    width: 4px; background: #2563eb; border-radius: 0 4px 4px 0;
+}
+
+.pedido p { margin: 6px 0; font-size: 14px; display: flex; align-items: center; gap: 10px; color: #334155; }
+.pedido p i { color: #2563eb; width: 18px; font-size: 16px; }
+.pedido strong { color: #1e293b; font-weight: 600; }
+
+.status-badge {
+    margin-top: 12px; padding: 5px 12px; border-radius: 8px;
+    font-size: 11px; font-weight: 800; display: inline-block;
+    background: #eff6ff; color: #1e40af; border: 1px solid #dbeafe;
+    text-transform: uppercase;
+}
+
+/* Paginación */
+.paginacion { display: flex; justify-content: center; gap: 8px; padding: 25px 0; flex-shrink: 0; }
+.paginacion a {
+    width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+    border-radius: 10px; background: #fff; color: #2563eb;
+    text-decoration: none; font-weight: 700; border: 1px solid #e2e8f0;
+}
+.paginacion a.activa { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+/* Modales */
+.modal {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+    display: flex; align-items: center; justify-content: center; z-index: 1000;
+}
+.modal-content {
+    background: #fff; width: 380px; border-radius: 20px; padding: 30px; text-align: center;
+}
+
+.close-x {
+    color: #ff0000;
+    font-weight: 900;
+    font-size: 28px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    line-height: 1;
+}
+
+/* Elementos extra */
+.last-order-box { background: #f1f5f9; padding: 15px; border-radius: 12px; margin-top: 15px; }
+.last-folio { font-weight: 800; color: #2563eb; font-size: 18px; }
+.modal-content button {
+    background: #2563eb; color: #fff; border: none; padding: 10px 25px;
+    border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 20px;
+}
+
+/* Estado Vacío */
+.no-data { grid-column: span 4; text-align: center; padding: 80px; }
+.no-data i { font-size: 60px; color: #cbd5e1; }
+.no-data a { color: #2563eb; font-weight: 700; text-decoration: none; margin-top: 10px; display: block; }

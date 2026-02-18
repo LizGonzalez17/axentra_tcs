@@ -10,6 +10,6 @@ if ($conn->connect_error) {
     die("Conexión fallida: " . $conn->connect_error);
 }
 
-/* ESTA LÍNEA ES OBLIGATORIA */
+/* LÍNEA ES OBLIGATORIA */
 $conexion = $conn;
 ?>
