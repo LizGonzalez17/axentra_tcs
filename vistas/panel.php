@@ -89,7 +89,6 @@ $pedidosEntregados = $conn->query("SELECT COUNT(*) AS total FROM pedidos WHERE c
         .saludo { font-size: 36px; font-weight: 800; color: #0f172a; line-height: 1.1; }
         .sub { font-size: 15px; color: #64748b; font-weight: 600; margin-top: 4px; }
         
-        /* DASHBOARD - VERSION ESCRITORIO */
         .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px; }
         .dash-card { background: #fff; padding: 15px; border-radius: 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
         .dash-icon { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; flex-shrink: 0; }
@@ -114,41 +113,43 @@ $pedidosEntregados = $conn->query("SELECT COUNT(*) AS total FROM pedidos WHERE c
             .content { padding: 20px; }
         }
 
-        /* REGLA ESPECÍFICA PARA 2X2 EN CELULAR */
         @media (max-width: 500px) {
-            .dashboard {
-                grid-template-columns: repeat(2, 1fr); /* 2 COLUMNAS */
-                gap: 10px;
-            }
-            .dash-card {
-                flex-direction: column; /* ICONO ARRIBA, TEXTO ABAJO */
-                text-align: center;
-                padding: 15px 5px;
-            }
-            .dash-icon {
-                margin-bottom: 8px;
-            }
+            .dashboard { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .dash-card { flex-direction: column; text-align: center; padding: 15px 5px; }
+            .dash-icon { margin-bottom: 8px; }
             .saludo { font-size: 28px; }
         }
+
+        /* REGLA CRITICA: Estilos para que las cards de pedido se pinten moradas */
+        .cards div.activo { 
+            background: #f5f3ff !important; 
+            border-color: #7c3aed !important; 
+            color: #7c3aed !important;
+        }
+        .cards div.activo i { color: #7c3aed !important; }
     </style>
 </head>
 <body>
 
 <?php if ($mostrarPopUpAviso): ?>
-<div class="modal-overlay" id="modalAviso" style="display: flex;">
-    <div class="modal-content">
+<div class="modal-overlay" id="modalAviso" style="display: flex; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 9999;">
+    <div class="modal-content" style="background: #ffffff; padding: 40px; border-radius: 24px; width: 90%; max-width: 450px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3); border: 1px solid rgba(124, 58, 237, 0.1); position: relative;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-triangle-exclamation" style="color: #eab308;"></i> Aviso Importante
+            <span style="font-weight: 900; color: #000000; display: flex; align-items: center; gap: 8px; text-transform: uppercase; font-size: 13px; letter-spacing: 0.5px;">
+                <i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i> Aviso Importante
             </span>
-            <button class="close-x" onclick="cerrarModal('modalAviso')" style="background:none; border:none; font-size:28px; cursor:pointer;">&times;</button>
+            <button onclick="cerrarModal('modalAviso')" style="background:none; border:none; font-size:28px; cursor:pointer; color: #000000;">&times;</button>
         </div>
-        <h2 style="margin-top: 20px; color: #1e293b; font-size: 24px;">Estimado usuario,</h2>
-        <p style="color: #64748b; font-size: 16px; line-height: 1.6; margin: 15px 0;">
+        <h2 style="margin-top: 20px; color: #000000; font-size: 26px; font-weight: 800;">Estimado usuario,</h2>
+        <p style="color: #000000; font-size: 16px; line-height: 1.6; margin: 20px 0;">
             Detectamos que aún no ha subido su <strong>Constancia de Situación Fiscal.</strong>
-            <br><br>Cuenta con <strong>5 días hábiles</strong> para cargarla al sistema.
+            <br><br>
+            Cuenta con <strong style="color: #000000;">5 días hábiles</strong> para cargarla al sistema; de lo contrario, 
+            <span style="color: #ef4444; font-weight: 800;">su cuenta será bloqueada temporalmente.</span>
         </p>
-        <button class="btn-entendido" onclick="cerrarModal('modalAviso')">Entendido</button>
+        <button class="btn-entendido" onclick="cerrarModal('modalAviso')" style="width: 100%; padding: 16px; background: linear-gradient(135deg, #7c3aed, #0ea5e9); color: white; border: none; border-radius: 14px; font-weight: 700; font-size: 16px; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);">
+            <i class="fa-solid fa-check-double" style="margin-right: 8px;"></i> Entendido
+        </button>
     </div>
 </div>
 <?php endif; ?>
@@ -159,7 +160,7 @@ $pedidosEntregados = $conn->query("SELECT COUNT(*) AS total FROM pedidos WHERE c
             <span style="font-weight: 800; font-size: 18px;"><i class="fa-solid fa-cloud-arrow-up"></i> Cargar Documento</span>
             <button class="close-x" onclick="cerrarModal('modalSubida')" style="background:none; border:none; font-size:28px; cursor:pointer;">&times;</button>
         </div>
-        <form action="panel.php" method="POST" enctype="multipart/form-data">
+        <form action="panel.php" method="POST" enctype="multipart/form-data" onsubmit="return validarAntesDeEnviar(event)">
             <div class="upload-area" onclick="document.getElementById('fileInput').click()">
                 <i class="fa-solid fa-file-pdf" style="font-size: 45px; color: #94a3b8; margin-bottom: 15px;"></i>
                 <p id="fileNameDisplay" style="color: #64748b; font-weight: 600; font-size: 14px; margin: 0;">Haz clic para seleccionar PDF</p>
@@ -167,6 +168,24 @@ $pedidosEntregados = $conn->query("SELECT COUNT(*) AS total FROM pedidos WHERE c
             </div>
             <button type="submit" name="subir_constancia" class="btn-entendido" style="margin-top: 25px;">Subir Constancia</button>
         </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalErrorEnvio">
+    <div class="modal-content" style="max-width: 400px; border-top: 5px solid #ef4444;">
+        <i class="fa-solid fa-circle-exclamation" style="font-size: 50px; color: #ef4444; margin-bottom: 15px;"></i>
+        <h3 style="margin: 0; color: #1e293b;">¡Atención!</h3>
+        <p style="color: #64748b; margin: 15px 0;">Debes seleccionar un archivo antes de intentar subirlo.</p>
+        <button class="btn-entendido" onclick="cerrarModal('modalErrorEnvio')" style="background: #ef4444;">Aceptar</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalExitoSubida">
+    <div class="modal-content" style="max-width: 400px; border-top: 5px solid #22c55e;">
+        <i class="fa-solid fa-circle-check" style="font-size: 50px; color: #22c55e; margin-bottom: 15px;"></i>
+        <h3 style="margin: 0; color: #1e293b;">¡Éxito!</h3>
+        <p style="color: #64748b; margin: 15px 0;">La constancia ha sido subida correctamente.</p>
+        <button class="btn-entendido" onclick="cerrarModal('modalExitoSubida')" style="background: #22c55e;">Entendido</button>
     </div>
 </div>
 
@@ -181,7 +200,6 @@ $pedidosEntregados = $conn->query("SELECT COUNT(*) AS total FROM pedidos WHERE c
         <div class="menu" id="sidebar">
             <div class="menu-scroll">
                 <button class="menu-btn profile" id="togglePerfil"><i class="fa-solid fa-user-gear"></i> Mi Perfil</button>
-                
                 <div class="perfil-info" id="perfilInfo">
                     <div class="perfil-card-modern">
                         <div class="perfil-item"><i class="fa-solid fa-user-check"></i><div><label>NOMBRE</label><span><?=htmlspecialchars($cliente['encargado'])?></span></div></div>
@@ -202,17 +220,13 @@ $pedidosEntregados = $conn->query("SELECT COUNT(*) AS total FROM pedidos WHERE c
                         </div>
                     </div>
                 </div>
-
                 <a href="panel.php" class="menu-btn"><i class="fa-solid fa-house"></i> Dashboard</a>
                 <a href="javascript:void(0)" onclick="cargarPagina('pedido.php')" class="menu-btn"><i class="fa-solid fa-plus-circle"></i> Hacer pedido</a>
                 <a href="javascript:void(0)" onclick="cargarPagina('mis_pedidos.php')" class="menu-btn"><i class="fa-solid fa-boxes-packing"></i> Mis pedidos</a>
                 <a href="javascript:void(0)" onclick="cargarPagina('rastrear.php')" class="menu-btn"><i class="fa-solid fa-location-dot"></i> Rastrear pedido</a>
             </div>
-
             <div class="logout-box">
-                <a href="../acciones/logout.php" class="menu-btn logout">
-                    <i class="fa-solid fa-power-off"></i> Finalizar Sesión
-                </a>
+                <a href="../acciones/logout.php" class="menu-btn logout"><i class="fa-solid fa-power-off"></i> Finalizar Sesión</a>
             </div>
         </div>
 
@@ -222,21 +236,18 @@ $pedidosEntregados = $conn->query("SELECT COUNT(*) AS total FROM pedidos WHERE c
                     <div class="saludo">HOLA, <?=explode(' ', htmlspecialchars($cliente['encargado']))[0]?></div>
                     <div class="sub">Gestiona tus servicios de logística aquí.</div>
                 </div>
-                
                 <div class="dashboard">
                     <div class="dash-card"><div class="dash-icon icon-totales"><i class="fa-solid fa-file-invoice"></i></div><div><div class="dash-num"><?=$pedidosTotales?></div><div class="sub">Totales</div></div></div>
                     <div class="dash-card"><div class="dash-icon icon-pendiente"><i class="fa-solid fa-clock"></i></div><div><div class="dash-num"><?=$pedidosPendientes?></div><div class="sub">Pendientes</div></div></div>
                     <div class="dash-card"><div class="dash-icon icon-cancelado"><i class="fa-solid fa-circle-xmark"></i></div><div><div class="dash-num"><?=$pedidosCancelados?></div><div class="sub">Cancelados</div></div></div>
                     <div class="dash-card"><div class="dash-icon icon-entregado"><i class="fa-solid fa-circle-check"></i></div><div><div class="dash-num"><?=$pedidosEntregados?></div><div class="sub">Entregados</div></div></div>
                 </div>
-
                 <div class="grid-graficas">
                     <div class="grafica-box"><h4>Totales</h4><canvas id="graf1"></canvas></div>
                     <div class="grafica-box"><h4>Pendientes</h4><canvas id="graf2"></canvas></div>
                     <div class="grafica-box"><h4>Cancelados</h4><canvas id="graf_cancel"></canvas></div>
                     <div class="grafica-box"><h4>Entregados</h4><canvas id="graf3"></canvas></div>
                 </div>
-
                 <div class="contenedor-final" style="display:flex; justify-content: flex-end; margin-top: 20px; padding-bottom: 40px;">
                     <div class="dash-card" style="width:280px; border: 1px solid #e2e8f0;">
                         <div class="dash-icon icon-ruta"><i class="fa-solid fa-truck-fast"></i></div>
@@ -253,36 +264,18 @@ const btnMenu = document.getElementById('btnMenu');
 const sidebar = document.getElementById('sidebar');
 btnMenu.onclick = () => sidebar.classList.toggle('open');
 
-document.getElementById('main-content').onclick = () => {
-    if(window.innerWidth <= 992) sidebar.classList.remove('open');
-}
-
-function cargarPagina(url) {
-    if(window.innerWidth <= 992) sidebar.classList.remove('open');
-    const contenedor = document.getElementById('main-content');
-    contenedor.style.opacity = '0.5';
-    fetch(url)
-        .then(response => response.text())
-        .then(html => {
-            contenedor.innerHTML = html;
-            contenedor.style.opacity = '1';
-            window.scrollTo({top: 0, behavior: 'smooth'});
-            const scripts = contenedor.querySelectorAll('script');
-            scripts.forEach(s => {
-                const ns = document.createElement('script');
-                ns.text = s.text;
-                document.body.appendChild(ns).parentNode.removeChild(ns);
-            });
-        }).catch(err => { contenedor.style.opacity = '1'; });
-}
-
-document.getElementById('togglePerfil').onclick = function() {
-    const p = document.getElementById('perfilInfo');
-    p.style.display = (p.style.display === 'block') ? 'none' : 'block';
-};
-
 function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
 function abrirModalSubida() { document.getElementById('modalSubida').style.display = 'flex'; }
+
+function validarAntesDeEnviar(event) {
+    const input = document.getElementById('fileInput');
+    if (input.files.length === 0) {
+        event.preventDefault();
+        document.getElementById('modalErrorEnvio').style.display = 'flex';
+        return false;
+    }
+    return true;
+}
 
 function handleFileSelect(input) {
     const display = document.getElementById('fileNameDisplay');
@@ -306,7 +299,46 @@ function animar(){
     new Chart(document.getElementById('graf_cancel'), conf('Cancelados', <?=$pedidosCancelados?>, '#ef4444'));
     new Chart(document.getElementById('graf3'), conf('Entregados', <?=$pedidosEntregados?>, '#22c55e'));
 }
-window.onload = function() { setTimeout(animar, 100); };
+
+window.onload = function() { 
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('upload') === 'success') {
+        document.getElementById('modalExitoSubida').style.display = 'flex';
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    setTimeout(animar, 100); 
+};
+
+// --- ESTE ES EL CODIGO QUE ARREGLA TODO ---
+function cargarPagina(url) {
+    if(window.innerWidth <= 992) sidebar.classList.remove('open');
+    const contenedor = document.getElementById('main-content');
+    contenedor.style.opacity = '0.5';
+    fetch(url)
+        .then(response => response.text())
+        .then(html => {
+            contenedor.innerHTML = html;
+            contenedor.style.opacity = '1';
+            window.scrollTo({top: 0, behavior: 'smooth'});
+            
+            // Motor de inyección de scripts: Esto hace que setCap() y validarEnvio() funcionen
+            const scripts = contenedor.querySelectorAll('script');
+            scripts.forEach(s => {
+                const ns = document.createElement('script');
+                if (s.src) {
+                    ns.src = s.src;
+                } else {
+                    ns.text = s.text;
+                }
+                document.body.appendChild(ns).parentNode.removeChild(ns);
+            });
+        }).catch(err => { contenedor.style.opacity = '1'; });
+}
+
+document.getElementById('togglePerfil').onclick = function() {
+    const p = document.getElementById('perfilInfo');
+    p.style.display = (p.style.display === 'block') ? 'none' : 'block';
+};
 </script>
 </body>
 </html>

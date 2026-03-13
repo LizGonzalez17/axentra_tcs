@@ -1,5 +1,7 @@
 <?php  
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once("../config/conexion.php");
 
 if (!isset($_SESSION['id_cliente'])) {
@@ -9,7 +11,7 @@ if (!isset($_SESSION['id_cliente'])) {
 
 $id_cliente = $_SESSION['id_cliente'];
 
-// Contamos pedidos activos
+// Lógica de validación de pedidos activos
 $sql = $conn->prepare("SELECT COUNT(*) AS total 
                        FROM pedidos 
                        WHERE cliente_id = ? 
@@ -25,102 +27,88 @@ $textoSolicitud = ($disponibles == 1) ? "solicitud disponible" : "solicitudes di
 
 <div id="pedidoFull">
 <style>
-/* ============================================================
-   1. ESTILOS BASE Y UI
-   ============================================================ */
+:root {
+    --primary: #7c3aed;
+    --primary-dark: #6d28d9;
+    --secondary: #0ea5e9;
+    --accent: #f59e0b;
+    --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+}
+
 #pedidoFull { 
     width: 100%; 
-    padding: 30px 40px; 
-    font-family: 'Segoe UI', sans-serif; 
+    padding: 20px 20px 40px 10px; 
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    box-sizing: border-box;
 }
 
 #pedidoFull .header-top { 
     display: flex; 
     justify-content: space-between; 
     align-items: center; 
-    margin-bottom: 10px; 
+    margin-bottom: 20px;
+    gap: 10px;
 }
 
 #pedidoFull h2 { 
-    font-size: 32px; 
+    font-size: clamp(20px, 5vw, 30px); /* Tamaño fluido */
     font-weight: 800; 
     display: flex; 
     align-items: center; 
-    gap: 10px; 
-    margin: 0; 
+    gap: 12px; 
+    margin: 0;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 #pedidoFull .btn-volver {
-    padding: 10px 20px; 
-    border-radius: 12px; 
-    border: 2px solid #2563eb;
-    background: #ffffff; 
-    color: #2563eb; 
+    padding: 10px 18px; 
+    border-radius: var(--radius-md); 
+    border: 1px solid var(--border);
+    background: var(--bg-secondary); 
+    color: var(--text-secondary); 
     font-weight: 700; 
     cursor: pointer;
     display: flex; 
     align-items: center; 
     gap: 8px;
     text-decoration: none;
-    font-size: 14px;
+    transition: 0.3s;
+    font-size: 13px;
+    white-space: nowrap;
 }
+#pedidoFull .btn-volver:hover { border-color: var(--primary); color: var(--primary); }
 
-/* Alerta de éxito (cuando hay cupo) */
 #pedidoFull .alerta-ok { 
     font-weight: 700; 
     margin-bottom: 25px; 
     display: flex; 
     align-items: center; 
-    gap: 8px; 
-    font-size: 16px; 
+    gap: 10px; 
     color: #15803d;
+    padding: 15px 20px;
+    background: #f0fdf4;
+    border-radius: var(--radius-md);
+    border-left: 4px solid #22c55e;
 }
 
-/* Alerta de error (cuando NO hay cupo) */
-#pedidoFull .alerta-error-top {
-    color: #dc2626;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 20px;
-}
-
-/* Caja del candado (Límite alcanzado) */
-#pedidoFull .caja-bloqueo {
-    border: 2px dashed #fecaca;
-    background-color: #fef2f2;
-    padding: 60px 20px;
-    border-radius: 24px;
-    text-align: center;
-    margin-top: 10px;
-}
-
-#pedidoFull .caja-bloqueo i {
-    font-size: 50px;
-    color: #ef4444;
-    margin-bottom: 20px;
-    display: block;
-}
-
-#pedidoFull .caja-bloqueo h3 {
-    color: #991b1b;
-    font-size: 22px;
-    margin-bottom: 10px;
-    font-weight: 800;
-}
-
-#pedidoFull .caja-bloqueo p {
-    color: #b91c1c;
-    font-size: 16px;
-}
-
-/* Formulario */
 #pedidoFull .grid { 
     display: grid; 
     grid-template-columns: 1fr 1fr; 
-    gap: 60px; 
-    margin-bottom: 30px; 
+    gap: 30px; 
+    margin-bottom: 25px; 
 }
 
 #pedidoFull label { 
@@ -128,59 +116,122 @@ $textoSolicitud = ($disponibles == 1) ? "solicitud disponible" : "solicitudes di
     align-items: center; 
     gap: 8px; 
     font-weight: 700; 
-    margin-bottom: 8px; 
-    margin-top: 20px; 
+    margin-bottom: 10px; 
+    margin-top: 15px;
+    color: var(--text-primary);
+    font-size: 14px;
 }
 
 #pedidoFull select, #pedidoFull input[type="time"], #pedidoFull textarea {
     width: 100%; 
     padding: 14px; 
-    border-radius: 12px; 
-    border: 2px solid #e2e8f0;
-    background: #f8fafc; 
+    border-radius: var(--radius-md); 
+    border: 2px solid var(--border);
+    background: var(--bg-secondary); 
     font-size: 15px;
+    transition: 0.3s;
+    color: var(--text-primary);
+    box-sizing: border-box;
 }
+#pedidoFull select:focus, #pedidoFull input:focus { border-color: var(--primary); outline: none; }
 
-#pedidoFull .horario { display: flex; gap: 20px; align-items: center; }
+#pedidoFull .horario { display: flex; gap: 10px; align-items: center; }
 
-#pedidoFull .cards { display: flex; gap: 25px; margin-top: 10px; }
+#pedidoFull .cards { display: flex; gap: 10px; margin-top: 5px; }
 
 #pedidoFull .cards div {
-    flex: 1; padding: 25px; border-radius: 16px; border: 2px solid #e2e8f0;
-    text-align: center; cursor: pointer; background: #ffffff; font-weight: 700;
-    transition: 0.2s;
+    flex: 1; padding: 12px 8px; border-radius: var(--radius-lg); border: 2px solid var(--border);
+    text-align: center; cursor: pointer; background: var(--bg-secondary); font-weight: 700;
+    transition: 0.3s ease;
+    font-size: 12px;
 }
 
-#pedidoFull .cards div i { font-size: 28px; margin-bottom: 10px; display: block; color: #2563eb; }
+#pedidoFull .cards div i { font-size: 20px; margin-bottom: 8px; display: block; color: #cbd5e1; }
 
-#pedidoFull .cards div.activo { background: #eff6ff; border-color: #2563eb; box-shadow: 0 0 0 1px #2563eb; }
+#pedidoFull .cards div.activo { 
+    background: #f5f3ff; 
+    border-color: var(--primary); 
+    color: var(--primary);
+}
+#pedidoFull .cards div.activo i { color: var(--primary); }
 
-#pedidoFull .acciones { text-align: center; margin-top: 40px; }
+#pedidoFull .acciones { 
+    text-align: center; 
+    margin-top: 40px; 
+    display: flex; 
+    justify-content: center; 
+    width: 100%;
+}
 
 #pedidoFull .btn-principal {
-    padding: 16px 60px; border-radius: 12px; border: none;
-    background: linear-gradient(135deg,#2563eb,#1e40af); color: white;
-    font-weight: 800; font-size: 16px; cursor: pointer; display: inline-flex; 
-    align-items: center; gap: 10px; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+    padding: 18px 40px;
+    border-radius: var(--radius-md); 
+    border: none;
+    background: var(--gradient); 
+    color: white;
+    font-weight: 800; 
+    font-size: 16px; 
+    cursor: pointer; 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center;
+    gap: 12px; 
+    box-shadow: 0 10px 20px -5px rgba(124, 58, 237, 0.4);
+    transition: all 0.3s ease;
+    width: 100%;
+    max-width: 400px;
 }
 
-@media (max-width: 900px) {
-    #pedidoFull { padding: 20px 15px; }
-    #pedidoFull .grid { grid-template-columns: 1fr; gap: 0; }
-    #pedidoFull .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    #pedidoFull .cards div { padding: 12px 5px; font-size: 10px; }
-    #pedidoFull .header-top { flex-direction: column; gap: 15px; align-items: flex-start; }
+/* --- RESPONSIVIDAD PARA CELULARES --- */
+@media (max-width: 768px) {
+    #pedidoFull { padding: 10px 15px; }
+    
+    #pedidoFull .header-top { 
+        flex-direction: column; 
+        align-items: flex-start; 
+        gap: 15px;
+    }
+    
     #pedidoFull .btn-volver { width: 100%; justify-content: center; }
+
+    #pedidoFull .grid { 
+        grid-template-columns: 1fr; /* Una sola columna en móvil */
+        gap: 10px; 
+    }
+
+    #pedidoFull .cards { 
+        flex-direction: column; /* Tarjetas de capacidad una debajo de otra */
+    }
+
+    #pedidoFull .cards div {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 15px;
+        padding: 15px;
+    }
+
+    #pedidoFull .cards div i { margin-bottom: 0; }
+    
+    #pedidoFull .horario {
+        flex-direction: row; /* Mantener horizontal o cambiar a col si es muy estrecho */
+    }
 }
 
-/* MODAL */
+/* Modal y Bloqueo */
+#pedidoFull .caja-bloqueo {
+    border: 2px dashed var(--accent);
+    background-color: #fffbeb;
+    padding: 40px 20px;
+    border-radius: var(--radius-xl);
+    text-align: center;
+}
 #modalError {
-    display: none; position: fixed; z-index: 9999; left: 0; top: 0;
-    width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+    display: none; position: fixed; z-index: 10000; left: 0; top: 0;
+    width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7);
     backdrop-filter: blur(4px); align-items: center; justify-content: center;
 }
-.modal-content { background: #fff; padding: 30px; border-radius: 20px; width: 90%; max-width: 400px; text-align: center; }
-.btn-cerrar { background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 10px; width: 100%; cursor: pointer; font-weight: 700; margin-top: 20px;}
+.modal-content { background: #fff; padding: 25px; border-radius: var(--radius-xl); width: 85%; max-width: 380px; text-align: center; }
 </style>
 
 <div class="header-top">
@@ -190,79 +241,75 @@ $textoSolicitud = ($disponibles == 1) ? "solicitud disponible" : "solicitudes di
     </a>
 </div>
 
-<hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+<hr style="border: none; border-top: 1px solid var(--border); margin: 0 0 25px 0;">
 
 <?php if($disponibles > 0): ?>
     <div class="alerta-ok">
         <i class="fa-solid fa-circle-check"></i>
-        Tienes <?= $disponibles . " " . $textoSolicitud ?>
+        <span>Tienes <?= $disponibles . " " . $textoSolicitud ?></span>
     </div>
 
     <form action="../acciones/guardar_pedido.php" method="POST" onsubmit="return validarEnvio();">
         <div class="grid">
             <div>
-                <label><i class="fa-solid fa-droplet"></i> Tipo de Agua</label>
+                <label><i class="fa-solid fa-droplet" style="color: var(--secondary)"></i> Tipo de Agua</label>
                 <select name="tipo_agua" required>
                     <option value="Agua Potable">Agua Potable</option>
                     <option value="Agua Tratada">Agua Tratada</option>
                 </select>
 
-                <label><i class="fa-solid fa-clock"></i> Horario de entrega</label>
+                <label><i class="fa-solid fa-clock" style="color: var(--primary)"></i> Horario de entrega sugerido</label>
                 <div class="horario">
                     <input type="time" name="inicio" value="09:00">
-                    <span style="font-weight: bold; color: #94a3b8;">→</span>
+                    <span style="font-weight: bold; color: var(--text-secondary);">→</span>
                     <input type="time" name="fin" value="18:00">
                 </div>
             </div>
 
             <div>
-                <label><i class="fa-solid fa-truck"></i> Seleccione capacidad de unidad</label>
+                <label><i class="fa-solid fa-truck" style="color: var(--accent)"></i> Capacidad de unidad</label>
                 <input type="hidden" name="capacidad" id="capacidadInput">
                 <div class="cards">
                     <div onclick="setCap(this,10)">
                         <i class="fa-solid fa-truck-fast"></i>
-                        Rabona<br>10 m³
+                        <span>Rabona<br>10 m³ (10k Lts)</span>
                     </div>
                     <div onclick="setCap(this,22)">
                         <i class="fa-solid fa-truck"></i>
-                        Torton<br>22 m³
+                        <span>Torton<br>22 m³ (22k Lts)</span>
                     </div>
                     <div onclick="setCap(this,45)">
                         <i class="fa-solid fa-truck-ramp-box"></i>
-                        Tráiler<br>45 m³
+                        <span>Tráiler<br>45 m³ (45k Lts)</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        <label><i class="fa-solid fa-message"></i> Observaciones</label>
-        <textarea name="observaciones" placeholder="Indique puntos de referencia o detalles adicionales..."></textarea>
+        <label><i class="fa-solid fa-message" style="color: var(--text-secondary)"></i> Observaciones adicionales</label>
+        <textarea name="observaciones" rows="3" placeholder="Ej: Entrar por portón azul, llamar al llegar..."></textarea>
 
         <div class="acciones">
             <button type="submit" class="btn-principal">
-                <i class="fa-solid fa-paper-plane"></i> REALIZAR SOLICITUD AHORA
+                <i class="fa-solid fa-paper-plane"></i> ENVIAR SOLICITUD
             </button>
         </div>
     </form>
 
 <?php else: ?>
-    <div class="alerta-error-top">
-        <i class="fa-solid fa-circle-xmark"></i> Límite alcanzado
-    </div>
-
     <div class="caja-bloqueo">
-        <i class="fa-solid fa-lock"></i>
-        <h3>Has alcanzado el límite máximo de pedidos activos.</h3>
+        <i class="fa-solid fa-lock" style="font-size: 50px; color: var(--accent); margin-bottom: 20px; display: block;"></i>
+        <h3>Has alcanzado el límite de pedidos activos.</h3>
         <p>En cuanto tus solicitudes actuales sean entregadas, podrás realizar nuevos pedidos.</p>
     </div>
 <?php endif; ?>
 
 <div id="modalError">
     <div class="modal-content">
-        <i class="fa-solid fa-circle-exclamation" style="font-size: 50px; color: #2563eb; margin-bottom: 20px; display: block;"></i>
-        <h3>¡Atención!</h3>
-        <p id="mensajeModal">Selecciona una capacidad de unidad.</p>
-        <button class="btn-cerrar" onclick="cerrarModal()">Aceptar</button>
+        <i class="fa-solid fa-circle-exclamation" style="font-size: 50px; color: var(--accent); margin-bottom: 20px; display: block;"></i>
+        <h3 style="margin:0">¡Atención!</h3>
+        <p id="mensajeModal" style="color: var(--text-secondary); margin: 15px 0;"></p>
+        <button type="button" class="btn-principal" style="padding: 12px; width: 100%; justify-content: center;" onclick="cerrarModal()">Aceptar</button>
     </div>
 </div>
 

@@ -57,14 +57,11 @@ $resCheck = $stmtCheck->get_result();
 
 if ($resCheck->num_rows > 0) {
     $fila = $resCheck->fetch_assoc();
-    
-    // Guardamos el error y los datos actuales para devolverlos a la vista
     $_SESSION['error_duplicado'] = [
         'tipo' => ($fila['RFC'] === $rfc) ? "RFC" : "Correo",
         'valor' => ($fila['RFC'] === $rfc) ? $rfc : $correo
     ];
     $_SESSION['datos_temporales'] = $_POST;
-
     header("Location: ../vistas/registro.php");
     exit();
 }
@@ -81,33 +78,107 @@ $stmt = $conn->prepare($sql);
 $stmt->bind_param("ssssssssdd", $nombre, $encargado, $usuario, $correo, $rfc, $telefono, $passwordHash, $ubicacion, $latitud, $longitud);
 
 if ($stmt->execute()) {
-    // Al ser exitoso, nos aseguramos de no tener basura en la sesión
     unset($_SESSION['datos_temporales']);
-    echo "
+    ?>
     <!DOCTYPE html>
-    <html lang='es'>
+    <html lang="es">
     <head>
-        <meta charset='UTF-8'>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
         <style>
-            body{ min-height:100vh; display:flex; justify-content:center; align-items:center; background:#020617; font-family:'Inter',sans-serif; }
-            .overlay{ position:fixed; inset:0; background:rgba(15,23,42,.6); backdrop-filter:blur(15px); display:flex; justify-content:center; align-items:center; }
-            .modal{ background:#fff; border-radius:35px; padding:40px; width:90%; max-width:380px; text-align:center; box-shadow:0 25px 50px rgba(0,0,0,.3); }
-            .user-box{ background:#f1f5f9; padding:15px; border-radius:15px; font-weight:800; color:#2563eb; font-size:22px; margin:20px 0; }
-            .btn-ok{ display:block; background:linear-gradient(135deg, #2563eb, #1d4ed8); color:#fff; padding:18px; border-radius:20px; text-decoration:none; font-weight:700; }
+            :root {
+                --primary: #8b5cf6;
+                --secondary: #38bdf8;
+                --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+                --bg-dark: #0f172a;
+                --text-primary: #1e293b;
+                --text-secondary: #64748b;
+                --radius-xl: 24px;
+            }
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { 
+                min-height: 100vh; 
+                display: flex; 
+                justify-content: center; 
+                align-items: center; 
+                background-color: var(--bg-dark);
+                font-family: 'Plus Jakarta Sans', sans-serif; 
+            }
+            .overlay { 
+                position: fixed; inset: 0; 
+                background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.15), transparent),
+                            radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.15), transparent);
+                display: flex; justify-content: center; align-items: center; padding: 20px;
+            }
+            .modal { 
+                background: #ffffff; 
+                border-radius: var(--radius-xl); 
+                padding: 45px 40px; 
+                width: 100%; 
+                max-width: 420px; 
+                text-align: center; 
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+                animation: slideUp 0.4s ease-out;
+            }
+            @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+            .icon-circle {
+                width: 85px; height: 85px;
+                background: var(--gradient);
+                border-radius: 50%;
+                display: flex; align-items: center; justify-content: center;
+                margin: 0 auto 25px;
+                color: white; font-size: 45px;
+                box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+            }
+            h2 { color: var(--text-primary); font-weight: 800; margin-bottom: 10px; font-size: 26px; }
+            p { color: var(--text-secondary); margin-bottom: 25px; font-size: 15px; line-height: 1.5; }
+            .user-box { 
+                background: #f8fafc; 
+                padding: 20px; 
+                border-radius: 18px; 
+                font-weight: 800; 
+                color: var(--primary); 
+                font-size: 28px; 
+                margin-bottom: 30px;
+                border: 2px dashed #e2e8f0;
+                position: relative;
+            }
+            .user-label {
+                position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+                background: #64748b; color: white; padding: 3px 14px;
+                border-radius: 20px; font-size: 10px; letter-spacing: 1px;
+            }
+            .btn-ok { 
+                display: block; 
+                background: var(--gradient); 
+                color: #fff; 
+                padding: 18px; 
+                border-radius: 15px; 
+                text-decoration: none; 
+                font-weight: 700; 
+                transition: 0.3s;
+                box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+            }
+            .btn-ok:hover { transform: scale(1.02); filter: brightness(1.1); }
         </style>
     </head>
     <body>
-        <div class='overlay'>
-            <div class='modal'>
-                <div style='font-size:50px; color:#22c55e;'>✓</div>
-                <h2 style='color:#1e3a8a;'>¡Registro Completo!</h2>
-                <p style='color:#64748b;'>Este es tu usuario para ingresar:</p>
-                <div class='user-box'>{$usuario}</div>
-                <a href='../vistas/login.php' class='btn-ok'>ENTRAR AHORA</a>
+        <div class="overlay">
+            <div class="modal">
+                <div class="icon-circle">✓</div>
+                <h2>¡Registro Exitoso!</h2>
+                <p>Bienvenido al sistema. Tu cuenta ha sido generada. <br>Utiliza el siguiente usuario para ingresar:</p>
+                <div class="user-box">
+                    <span class="user-label">USUARIO ASIGNADO</span>
+                    <?php echo $usuario; ?>
+                </div>
+                <a href="../vistas/login.php?u=<?php echo urlencode($usuario); ?>" class="btn-ok">ENTRAR</a>
             </div>
         </div>
     </body>
-    </html>";
+    </html>
+    <?php
 } else {
     echo "Error crítico: " . $stmt->error;
 }
